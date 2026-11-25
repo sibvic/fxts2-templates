@@ -134,7 +134,9 @@ function Label:New(id, seriesId, period, price)
         self.TextColor = clr;
         return self;
     end
+    newLabel.Tooltip = nil;
     function newLabel:SetTooltip(tooltip)
+        self.Tooltip = tooltip;
         return self;
     end
     newLabel.Style = "down";
@@ -229,6 +231,12 @@ function Label:New(id, seriesId, period, price)
             end
         end
         context:drawText(self.FontId, self.Text, self.TextColor, -1, x_from, y_from, x_to, y_to, 0);
+        if self.Tooltip ~= nil and self.Tooltip ~= "" then
+            local tW, tH = context:measureText(self.FontId, self.Tooltip, context.LEFT);
+            local tx = x_from;
+            local ty = y_from - tH - 2;
+            context:drawText(self.FontId, self.Tooltip, self.TextColor, -1, tx, ty, tx + tW, ty + tH, 0);
+        end
     end
     function newLabel:Get(index)
         return Label.AllSeries[self.SeriesId][index + 1];
