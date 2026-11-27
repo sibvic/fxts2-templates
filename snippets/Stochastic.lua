@@ -5,15 +5,20 @@ function CreateStochastic(source, high, low, length)
     stoch.Low = low;
     stoch.Length = length;
     function stoch:get(period)
-        if period + self.Length >= self.Source:first() then
+        if period == nil or self.Length == nil or self.Length < 1 then
             return nil;
         end
-        local low = mathex.min(self.Low, core.rangeTo(period, self.Length));
-        local high = mathex.max(self.High, core.rangeTo(period, self.Length));
-        if low == high then
-            return 100;
+        local from = period - self.Length + 1;
+        if from < self.Source:first() or from < self.High:first() or from < self.Low:first() then
+            return nil;
         end
-        return 100 * (self.Source[period] - low) / (high - low);
+        local lowest = mathex.min(self.Low, core.rangeTo(period, self.Length));
+        local highest = mathex.max(self.High, core.rangeTo(period, self.Length));
+        local src = self.Source:tick(period);
+        if lowest == nil or highest == nil or src == nil or highest == lowest then
+            return nil;
+        end
+        return 100 * (src - lowest) / (highest - lowest);
     end
     return stoch;
 end
