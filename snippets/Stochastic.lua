@@ -15,8 +15,11 @@ function CreateStochastic(source, high, low, length)
         local lowest = mathex.min(self.Low, core.rangeTo(period, self.Length));
         local highest = mathex.max(self.High, core.rangeTo(period, self.Length));
         local src = self.Source:tick(period);
-        if lowest == nil or highest == nil or src == nil or highest == lowest then
+        if lowest == nil or highest == nil or src == nil then
             return nil;
+        end
+        if highest == lowest then
+            return 100;
         end
         return 100 * (src - lowest) / (highest - lowest);
     end
