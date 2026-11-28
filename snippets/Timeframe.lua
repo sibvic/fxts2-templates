@@ -47,51 +47,92 @@ function Timeframe:Interval()
     return "0";
 end
 function Timeframe:InSeconds(timeframe, source)
-    if timeframe == "M" then
-        return 86400 * 30;
-    elseif timeframe == "D" then
-        return 86400;
+    if timeframe == nil then
+        return nil;
     elseif timeframe == "t" then
         return 1;
-    else
-        local minutes = tonumber(timeframe);
-        if minutes == nil then
-            return nil;
-        end
-        return minutes * 60;
     end
-    return nil;
+    local suffix = string.sub(timeframe, -1);
+    if suffix == "S" then
+        return tonumber(string.sub(timeframe, 1, -2));
+    elseif suffix == "D" then
+        if timeframe == "D" then
+            return 86400;
+        end
+        return tonumber(string.sub(timeframe, 1, -2)) * 86400;
+    elseif suffix == "W" then
+        if timeframe == "W" then
+            return 604800;
+        end
+        return tonumber(string.sub(timeframe, 1, -2)) * 604800;
+    elseif suffix == "M" then
+        if timeframe == "M" then
+            return 86400 * 30;
+        end
+        return tonumber(string.sub(timeframe, 1, -2)) * 86400 * 30;
+    elseif suffix == "H" then
+        return tonumber(string.sub(timeframe, 1, -2)) * 3600;
+    end
+    local minutes = tonumber(timeframe);
+    if minutes == nil then
+        return nil;
+    end
+    return minutes * 60;
+end
+function Timeframe:FromSeconds(seconds)
+    if seconds == nil or seconds <= 0 then
+        return nil;
+    end
+    seconds = math.floor(seconds);
+    if seconds % 2592000 == 0 then
+        return string.format("%.0f", seconds / 2592000) .. "M";
+    elseif seconds % 604800 == 0 then
+        return string.format("%.0f", seconds / 604800) .. "W";
+    elseif seconds % 86400 == 0 then
+        return string.format("%.0f", seconds / 86400) .. "D";
+    elseif seconds % 60 == 0 then
+        return string.format("%.0f", seconds / 60);
+    end
+    return string.format("%.0f", seconds) .. "S";
 end
 function Timeframe:GetBarSize(timeframe)
-    if timeframe == "M" then
+    if timeframe == "M" or timeframe == "1M" then
         return "M1";
-    elseif timeframe == "D" then
+    elseif timeframe == "W" or timeframe == "1W" then
+        return "W1";
+    elseif timeframe == "D" or timeframe == "1D" then
         return "D1";
     elseif timeframe == "t" then
         return "t1";
-    else
-        local minutes = tonumber(timeframe);
-        if minutes == 1 then
-            return "m1";
-        elseif minutes == 5 then
-            return "m5";
-        elseif minutes == 15 then
-            return "m15";
-        elseif minutes == 30 then
-            return "m30";
-        elseif minutes == 60 then
-            return "h1";
-        elseif minutes == 120 then
-            return "h2";
-        elseif minutes == 180 then
-            return "h3";
-        elseif minutes == 240 then
-            return "h4";
-        elseif minutes == 360 then
-            return "h6";
-        elseif minutes == 480 then
-            return "h8";
+    end
+    local minutes = tonumber(timeframe);
+    if minutes == nil and timeframe ~= nil then
+        local suffix = string.sub(timeframe, -1);
+        local count = tonumber(string.sub(timeframe, 1, -2));
+        if suffix == "H" and count ~= nil then
+            minutes = count * 60;
         end
+    end
+    if minutes == 1 then
+        return "m1";
+    elseif minutes == 5 then
+        return "m5";
+    elseif minutes == 15 then
+        return "m15";
+    elseif minutes == 30 then
+        return "m30";
+    elseif minutes == 60 then
+        return "h1";
+    elseif minutes == 120 then
+        return "h2";
+    elseif minutes == 180 then
+        return "h3";
+    elseif minutes == 240 then
+        return "h4";
+    elseif minutes == 360 then
+        return "h6";
+    elseif minutes == 480 then
+        return "h8";
     end
     return nil;
 end
