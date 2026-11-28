@@ -111,6 +111,8 @@ function Timeframe:GetBarSize(timeframe)
         local count = tonumber(string.sub(timeframe, 1, -2));
         if suffix == "H" and count ~= nil then
             minutes = count * 60;
+        elseif (suffix == "D" or suffix == "W" or suffix == "M") and count ~= nil and count > 0 and count == math.floor(count) then
+            return suffix .. string.format("%.0f", count);
         end
     end
     if minutes == 1 then
