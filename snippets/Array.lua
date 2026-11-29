@@ -17,6 +17,19 @@ function Array:Copy(array)
     end
     return array:Copy();
 end
+function Array:Concat(id1, id2)
+    if id1 == nil then
+        return nil;
+    end
+    if id2 == nil then
+        return id1;
+    end
+    local count = id2:Size();
+    for i = 0, count - 1 do
+        id1:Push(id2:Get(i));
+    end
+    return id1;
+end
 function Array:Sort(array, ascending)
     if array == nil then
         return;
