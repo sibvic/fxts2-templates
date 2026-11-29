@@ -118,6 +118,12 @@ function Str:Length(str)
     end
     return string.len(str);
 end
+function Str:Repeat(str, count)
+    if str == nil or count == nil or count < 0 then
+        return nil;
+    end
+    return string.rep(str, count);
+end
 function Str:ReplaceAll(str, from, to)
     if str == nil then
         return nil;
@@ -149,6 +155,12 @@ function Str:Upper(str)
         return nil;
     end
     return string.upper(str);
+end
+function Str:Lower(str)
+    if str == nil then
+        return nil;
+    end
+    return string.lower(str);
 end
 function Str:Substring(str, begin_pos, end_pos)
     if str == nil or begin_pos == nil then
