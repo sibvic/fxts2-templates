@@ -19,7 +19,7 @@ function Array:Copy(array)
 end
 function Array:Concat(id1, id2)
     if id1 == nil then
-        return nil;
+        return id2;
     end
     if id2 == nil then
         return id1;
