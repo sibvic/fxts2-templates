@@ -31,8 +31,8 @@ function Session:IsPostMarket(source, period)
     return false;
 end
 function Session:IsFirstBar(source, period)
-    return Session:IsFirstBarRegular(source, period);
+    return self:IsFirstBarRegular(source, period);
 end
 function Session:IsLastBar(source, period)
-    return Session:IsLastBarRegular(source, period);
+    return self:IsLastBarRegular(source, period);
 end
