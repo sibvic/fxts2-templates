@@ -143,6 +143,48 @@ function Array:Median(array)
     end
     return array:Median();
 end
+function Array:PercentileLinearInterpolation(array, percentage)
+    if array == nil or percentage == nil then
+        return nil;
+    end
+    local size = array:Size();
+    if size == nil or size == 0 then
+        return nil;
+    end
+    local items = {};
+    local count = 0;
+    for i = 0, size - 1 do
+        local value = array:Get(i);
+        if value ~= nil then
+            count = count + 1;
+            items[count] = value;
+        end
+    end
+    if count == 0 then
+        return nil;
+    end
+    table.sort(items);
+    if count == 1 or percentage <= 0 then
+        return items[1];
+    end
+    if percentage >= 100 then
+        return items[count];
+    end
+    local rank = (percentage / 100.0) * (count - 1);
+    local lower = math.floor(rank);
+    local upper = math.ceil(rank);
+    if lower < 0 then
+        lower = 0;
+    end
+    if upper > count - 1 then
+        upper = count - 1;
+    end
+    if lower == upper then
+        return items[lower + 1];
+    end
+    local weight = rank - lower;
+    return items[lower + 1] + weight * (items[upper + 1] - items[lower + 1]);
+end
 function Array:First(array, value)
     if array == nil then
         return nil;

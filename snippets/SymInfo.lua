@@ -48,3 +48,6 @@ end
 function SymInfo:GetTicker()
     return instance.source:instrument();
 end
+function SymInfo:GetRoot()
+    return instance.source:instrument();
+end
