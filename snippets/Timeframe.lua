@@ -111,8 +111,13 @@ function Timeframe:GetBarSize(timeframe)
         local count = tonumber(string.sub(timeframe, 1, -2));
         if suffix == "H" and count ~= nil then
             minutes = count * 60;
-        elseif (suffix == "D" or suffix == "W" or suffix == "M") and count ~= nil and count > 0 and count == math.floor(count) then
-            return suffix .. string.format("%.0f", count);
+        elseif suffix == "D" and count ~= nil and count > 0 then
+            -- FromSeconds emits "2D"; FXTS2 has D1 not D2. Change() applies the multiplier.
+            return "D1";
+        elseif suffix == "W" and count ~= nil and count > 0 then
+            return "W1";
+        elseif suffix == "M" and count ~= nil and count > 0 then
+            return "M1";
         end
     end
     if minutes == 1 then
@@ -150,5 +155,11 @@ function Timeframe:Change(timeframe, source, period)
     tradingDayOffset = core.host:execute("getTradingDayOffset");
     local currentDate = core.getcandle(barSize, source:date(period), tradingDayOffset, tradingWeekOffset);
     local prevDate = core.getcandle(barSize, source:date(period - 1), tradingDayOffset, tradingWeekOffset);
+    local seconds = Timeframe:InSeconds(timeframe);
+    -- source:date is OLE days; bucket multi-day/week/month strings ("2D", "2W") by day count.
+    if seconds ~= nil and seconds > 86400 then
+        local days = seconds / 86400;
+        return math.floor(currentDate / days) ~= math.floor(prevDate / days);
+    end
     return currentDate ~= prevDate;
 end
